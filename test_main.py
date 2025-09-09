@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import patch, MagicMock
 import os
 from main import app
+from routes.query import clear_sql_cache
 
 client = TestClient(app)
 
@@ -27,6 +28,10 @@ class TestMainApp:
 
 class TestQueryRouter:
     """Test cases for the query router endpoints"""
+    
+    def setup_method(self):
+        """Clear cache before each test"""
+        clear_sql_cache()
     
     @patch.dict(os.environ, {"OPENROUTER_API_KEY": "test_key"})
     @patch('requests.post')

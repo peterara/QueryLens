@@ -13,7 +13,7 @@ sys.path.insert(0, '.')
 
 try:
     from main import app
-    from routes.query import QueryRequest, generate_sql, router
+    from routes.query import QueryRequest, _generate_sql_logic, router, clear_sql_cache
     from fastapi.testclient import TestClient
     FASTAPI_AVAILABLE = True
 except ImportError as e:
@@ -42,6 +42,11 @@ class TestQueryRequest(unittest.TestCase):
 class TestQueryFunction(unittest.TestCase):
     """Test the generate_sql function directly"""
     
+    def setUp(self):
+        """Clear cache before each test"""
+        if FASTAPI_AVAILABLE:
+            clear_sql_cache()
+    
     @patch.dict(os.environ, {"OPENROUTER_API_KEY": "test_key"})
     @patch('requests.post')
     def test_successful_sql_generation(self, mock_post):
@@ -58,7 +63,7 @@ class TestQueryFunction(unittest.TestCase):
         mock_post.return_value = mock_response
         
         request = QueryRequest(question="Find all users")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         self.assertEqual(result["sql"], "SELECT * FROM users")
         self.assertIn("Find all users", result["explanation"])
@@ -70,7 +75,7 @@ class TestQueryFunction(unittest.TestCase):
             self.skipTest("FastAPI not available")
         
         request = QueryRequest(question="Test question")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         self.assertEqual(result["sql"], "")
         self.assertIn("OpenRouter API key not set", result["explanation"])
@@ -85,7 +90,7 @@ class TestQueryFunction(unittest.TestCase):
         mock_post.side_effect = Exception("API error")
         
         request = QueryRequest(question="Test question")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         self.assertEqual(result["sql"], "")
         self.assertIn("Error: API error", result["explanation"])

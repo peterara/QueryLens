@@ -1,10 +1,14 @@
 import pytest
 from unittest.mock import patch, MagicMock
 import os
-from routes.query import router, QueryRequest, generate_sql
+from routes.query import router, QueryRequest, _generate_sql_logic, clear_sql_cache
 
 class TestQueryRouterModule:
     """Test cases for the query router module"""
+    
+    def setup_method(self):
+        """Clear cache before each test"""
+        clear_sql_cache()
     
     def test_router_creation(self):
         """Test that router is properly created"""
@@ -34,7 +38,7 @@ class TestQueryRouterModule:
         mock_post.return_value = mock_response
         
         request = QueryRequest(question="Test question")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         assert result["sql"] == "SELECT * FROM test"
         assert "Generated SQL for: 'Test question'" in result["explanation"]
@@ -43,7 +47,7 @@ class TestQueryRouterModule:
     def test_generate_sql_function_no_api_key(self):
         """Test generate_sql function without API key"""
         request = QueryRequest(question="Test question")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         assert result["sql"] == ""
         assert "OpenRouter API key not set" in result["explanation"]
@@ -55,7 +59,7 @@ class TestQueryRouterModule:
         mock_post.side_effect = Exception("timeout")
         
         request = QueryRequest(question="Test question")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         assert result["sql"] == ""
         assert "Error: timeout" in result["explanation"]
@@ -70,7 +74,7 @@ class TestQueryRouterModule:
         mock_post.return_value = mock_response
         
         request = QueryRequest(question="Test question")
-        result = generate_sql(request)
+        result = _generate_sql_logic(request)
         
         assert result["sql"] == ""
         assert "Generated SQL for: 'Test question'" in result["explanation"]
