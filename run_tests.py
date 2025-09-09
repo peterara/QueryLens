@@ -29,34 +29,28 @@ def main():
     """Main test runner function"""
     print("🚀 Starting comprehensive testing for the project...")
     
-    # Check if we're in the right directory
     if not os.path.exists("main.py"):
         print("❌ Error: main.py not found. Please run this script from the project root.")
         sys.exit(1)
     
-    # Install test dependencies
     print("\n📦 Installing test dependencies...")
     if not run_command("pip install -r requirements-test.txt", "Installing test dependencies"):
         print("❌ Failed to install test dependencies")
         sys.exit(1)
     
-    # Run backend tests
     print("\n🐍 Running Python backend tests...")
     if not run_command("python -m pytest test_main.py test_routes.py -v", "Python backend tests"):
         print("❌ Backend tests failed")
         sys.exit(1)
     
-    # Run tests with coverage
     print("\n📊 Running tests with coverage...")
     if not run_command("python -m pytest --cov=. --cov-report=html --cov-report=term-missing", "Tests with coverage"):
         print("❌ Coverage tests failed")
     
-    # Check if Next.js frontend exists and run frontend tests
     if os.path.exists("querylens"):
         print("\n⚛️  Running Next.js frontend tests...")
         os.chdir("querylens")
         
-        # Install frontend dependencies if needed
         if not os.path.exists("node_modules"):
             print("📦 Installing frontend dependencies...")
             if not run_command("npm install", "Installing frontend dependencies"):
@@ -64,13 +58,11 @@ def main():
                 os.chdir("..")
                 sys.exit(1)
         
-        # Run frontend tests
         if not run_command("npm run lint", "Frontend linting"):
             print("⚠️  Frontend linting had issues")
         
         os.chdir("..")
     
-    # Run integration tests
     print("\n🔗 Running integration tests...")
     if not run_command("python -m pytest -m integration -v", "Integration tests"):
         print("⚠️  Integration tests had issues")
